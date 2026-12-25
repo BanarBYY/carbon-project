@@ -1,0 +1,66 @@
+-- ตารางของหน้าเอกสาร T-VER: Import ไฟล์นี้ 1 ครั้งใน phpMyAdmin (ไม่กระทบตาราง users)
+USE company_portal;
+
+CREATE TABLE IF NOT EXISTS doc_companies (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  tax VARCHAR(20) NOT NULL DEFAULT '',
+  kind VARCHAR(40) NOT NULL,
+  person VARCHAR(100) NOT NULL DEFAULT '',
+  phone VARCHAR(40) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS doc_cases (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  company_id INT UNSIGNED NOT NULL,
+  no VARCHAR(20) NOT NULL,
+  sub VARCHAR(10) NOT NULL,
+  proj_type VARCHAR(10) NOT NULL DEFAULT '',
+  structure VARCHAR(5) NOT NULL DEFAULT '',
+  reg_date DATE NULL,
+  credit_start DATE NULL,
+  credit_end DATE NULL,
+  tgo_no VARCHAR(60) NOT NULL DEFAULT '',
+  conds TEXT NULL,
+  answers MEDIUMTEXT NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY user_no (user_id, no),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (company_id) REFERENCES doc_companies(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS doc_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  case_id INT UNSIGNED NOT NULL,
+  doc_id VARCHAR(20) NOT NULL,
+  status VARCHAR(40) NOT NULL,
+  due_date DATE NULL,
+  note VARCHAR(500) NOT NULL DEFAULT '',
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY case_doc (case_id, doc_id),
+  FOREIGN KEY (case_id) REFERENCES doc_cases(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS doc_files (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  item_id INT UNSIGNED NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  stored CHAR(32) NOT NULL,
+  size INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL,
+  FOREIGN KEY (item_id) REFERENCES doc_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS doc_logs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  item_id INT UNSIGNED NOT NULL,
+  status VARCHAR(40) NOT NULL,
+  log_date DATE NOT NULL,
+  created_at DATETIME NOT NULL,
+  FOREIGN KEY (item_id) REFERENCES doc_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
